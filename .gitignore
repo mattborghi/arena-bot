@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# ML weights, datasets & runs
+datasets/
+runs/
+weights/
+*.pt
+*.onnx
+*.engine
+*.hef
+*.mp4
+*.avi
+
+# Secrets & env
+.env
+*.key
+secrets.json
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
