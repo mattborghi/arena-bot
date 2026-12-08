@@ -17,51 +17,64 @@ Continuous mechanical sifting drains batteries rapidly and disturbs coastal ecos
 
 ---
 
-## 2. Mechanical & Electrical Architecture (Low-Cost & Repairable)
+## 2. Mechanical & Electrical Architecture (Upkie-Inspired Open Hardware)
 
-Designed around parts that are **cheap and readily available in Argentina**:
+Following the open-source hardware/software blueprint of **[Upkie](https://github.com/upkie/upkie)** ([upkie_parts](https://github.com/upkie/upkie_parts) + [upkie_description](https://github.com/upkie/upkie_description)), ArenaBot separates **3D-printable CAD**, **shared URDF/MJCF robot descriptions**, and **off-the-shelf (COTS) components** into a reproducible, step-by-step build pipeline using parts that are **cheap and readily available in Argentina**:
 
-| Subsystem | Choice | Rationale |
-| :--- | :--- | :--- |
-| **Locomotion** | **4WD Oversized Low-Pressure Balloon Tires** + salvaged **hoverboard 6.5"–10" BLDC hub motors** | Hoverboard motors are abundant, sealed, high-torque, and inexpensive. Wide low-pressure tires (or 3D-printed TPU/PETG paddle treads) float on loose dry sand without the sand-jamming failure modes of cheap tracks. |
-| **Motor Control** | Dual **VESC** or **FOC hoverboard mainboard** (flashed with open-source `hoverboard-firmware-hack-FOC`) | Supports closed-loop velocity control + regenerative braking + UART/CAN telemetry over serial. |
-| **Pickup Mechanism** | **Retractable Front Spot-Sifter** (linear actuator + perforated stainless mesh scoop + 12V eccentric vibration motor) | Stays raised during transit (low drag, high battery life). Drops ~3–5 cm into dry sand only on `small_trash` detections. |
-| **Compute** | **Raspberry Pi 5 (8 GB) + AI HAT (Hailo-8L)** *or* **NVIDIA Jetson Orin Nano** | Runs quantized YOLO11n/s at 20–30 FPS at <10–15 W. |
-| **Sensors** | Wide-angle global-shutter/USB RGB camera (tilted ~35° downward), **u-blox M8N/F9P GPS**, BNO085 IMU, 4× waterproof **JSN-SR04T** ultrasonic sensors | Minimal sensor suite to keep cost low while maintaining safe outdoor navigation. |
-| **Comms** | **4G LTE USB modem** (with local SIM) + optional **LoRa** fallback for remote stretches (e.g., southern Necochea) | Sends Telegram/WhatsApp alerts with Google Maps pin + JPEG thumbnail. |
-| **Power** | **36V 15–20 Ah LiFePO4** battery + optional **50–80W solar canopy** | LiFePO4 is safer in hot sun; top solar panel doubles as thermal shade for electronics. |
-| **Enclosure** | **IP65/IP66** sealed electronics box + marine-grade aluminum extrusion (2020/3030) or HDPE sheets + 316 stainless fasteners | Quartz sand is abrasive and Atlantic salt spray is highly corrosive; zero exposed gears/chains. |
+### Upkie-Style Modular Hardware Layout
+- **`hardware/parts/`** — Open-source FreeCAD & STL files (PETG/ASA for UV-resistant brackets, TPU for seals/tread paddles, Git LFS for meshes).
+- **`hardware/description/`** — Single source of truth **URDF / Xacro** (and exported **MJCF**) shared across MuJoCo, Gazebo Harmonic, and ROS 2 TF2.
+- **`hardware/BOM.md`** — Linked Bill of Materials with direct references, specs, and local Argentina sourcing notes.
+- **Staged Build Guide (mirroring [Upkie's docs](https://upkie.github.io/)):**
+  1. *3D Printing & Frame Prep* (PETG/ASA + 2020/3030 aluminum extrusion)
+  2. *Compute Setup* (Raspberry Pi 5 / Jetson Orin Nano + ROS 2 Jazzy)
+  3. *Electronics & Motor Bench Test* (flashing FOC firmware, testing UART/CAN telemetry & ultrasonic safety stop)
+  4. *Control Spine Bringup* (identical control interface across sim & hardware)
+  5. *Final Mechanical & Weatherproofing Assembly* (IP65 enclosure + sand/salt sealing)
+
+### Subsystem Selection & Reference Links
+
+| Subsystem | Choice | Reference / Open-Source Links | Rationale |
+| :--- | :--- | :--- | :--- |
+| **Locomotion** | **4WD Oversized Low-Pressure Balloon Tires** + salvaged **hoverboard 6.5"–10" BLDC hub motors** | [Hoverboard FOC Hack](https://github.com/EFeru/hoverboard-firmware-hack-FOC) | Hoverboard motors are abundant in Argentina, sealed, high-torque, and inexpensive. Wide low-pressure tires (or 3D-printed TPU paddle treads) float on loose dry sand without the sand-jamming failure modes of cheap tracks. |
+| **Motor Control** | Dual **VESC** or **FOC hoverboard mainboard** | [VESC Project](https://vesc-project.com/) · [hoverboard-firmware-hack-FOC](https://github.com/EFeru/hoverboard-firmware-hack-FOC) | Closed-loop velocity control, regenerative braking, and UART/CAN telemetry over serial. |
+| **Pickup Mechanism** | **Retractable Front Spot-Sifter** (12V linear actuator + perforated 316 stainless mesh scoop + 12V eccentric vibration motor) | Custom CAD (`hardware/parts/`) | Stays raised during transit (low drag, high battery life). Drops ~3–5 cm into dry sand only on `small_trash` detections. |
+| **Compute** | **Raspberry Pi 5 (8 GB) + AI HAT (Hailo-8L)** *or* **NVIDIA Jetson Orin Nano** | [Raspberry Pi AI HAT+](https://www.raspberrypi.com/products/ai-hat/) · [Jetson Orin Nano](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/) | Runs quantized YOLO11n/s at 20–30 FPS at <10–15 W. |
+| **Sensors** | Wide-angle USB RGB camera (tilted ~35° downward), **u-blox M8N/F9P GPS**, **BNO085 IMU**, 4× waterproof **JSN-SR04T** ultrasonics | [u-blox F9P](https://www.u-blox.com/en/product/zed-f9p-module) · [Adafruit BNO085](https://www.adafruit.com/product/4754) · [JSN-SR04T](https://www.handsontec.com/dataspecs/sensor/JSN-SR04T.pdf) | Minimal, weather-resistant sensor suite for safe outdoor beach navigation. |
+| **Comms** | **4G LTE USB modem** (local SIM) + optional **LoRa** fallback (Meshtastic / SX1262) | [python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot) · [Meshtastic](https://meshtastic.org/) | Sends Telegram/WhatsApp alerts with Google Maps pin + JPEG thumbnail; LoRa fallback covers remote stretches like southern Necochea. |
+| **Power** | **36V 15–20 Ah LiFePO4** battery (or swappable power-tool packs, Upkie-style) + **50–80W monocrystalline solar canopy** | See [hardware/BOM.md](../hardware/BOM.md) | LiFePO4 is thermally safe under summer beach sun; top solar panel doubles as sunshade for electronics. |
+| **Enclosure & Fasteners** | **IP65/IP66** sealed electronics box + 2020/3030 aluminum extrusion / HDPE + **316 stainless steel** fasteners | [hardware/BOM.md](../hardware/BOM.md) | Quartz sand is abrasive and Atlantic salt spray is highly corrosive; zero exposed gears/chains. |
 
 ### Estimated Prototype BOM (Target: \$700–\$1,200 USD)
+Full itemized table with links and Argentina sourcing notes is maintained in **[hardware/BOM.md](../hardware/BOM.md)**:
 - 4× Hoverboard BLDC hub motors + flashed FOC controllers: **\$120–\$180**
-- 4× Wide beach/ATV tires + hub adapters: **\$100–\$160**
+- 4× Wide beach/ATV tires + 3D-printed/machined hub adapters: **\$100–\$160**
 - Frame (aluminum extrusion / HDPE) + IP65 box + 316 hardware: **\$100–\$150**
 - Retractable scoop + linear actuator + eccentric vibration motor + mesh bin: **\$80–\$140**
 - Compute (Raspberry Pi 5 + AI HAT or Jetson Orin Nano): **\$150–\$250**
 - Sensors (Camera, GPS, IMU, 4× waterproof ultrasonics) + 4G dongle: **\$90–\$150**
-- 36V LiFePO4 battery + BMS + charger: **\$150–\$220**
+- 36V LiFePO4 battery + BMS + charger (+ optional solar panel): **\$150–\$220**
 
 ---
 
-## 3. Phase 1: Simulation & Feasibility Plan (\$0)
+## 3. Phase 1: Simulation & Hardware-Parity Stack (\$0)
 
-Before spending money on hardware, we validate feasibility in simulation.
+Before spending money on hardware, we validate both **physical feasibility** and the **production autonomy stack** across a two-stage simulation pipeline (sharing the same robot description from `hardware/description/`):
 
-### Recommended Simulator: **Python + MuJoCo** (Fastest Iteration)
-*(Optional later migration to **ROS 2 Humble/Jazzy + Gazebo Harmonic** for Nav2 hardware parity.)*
-
-**What Phase 1 Simulates:**
+### Stage 1A — Fast Physics & Mechanics Prototyping (**Python + [MuJoCo](https://mujoco.org/)**)
+*Goal: Rapidly iterate on chassis geometry, slope stability, scoop mechanics, and energy math.*
 1. **Terrain & Sand Dynamics:** Sloped beach heightfield with tunable rolling resistance, lateral slip, and motor torque limits to approximate dry vs. wet sand.
 2. **Rover & Scoop Mechanics:** 4WD differential/skid-steer chassis with an articulated front scoop joint that lowers into the surface and collects `small_trash` rigid bodies into an onboard bin.
-3. **Synthetic Trash Field:** Randomly scattered `small_trash` (caps, butts, wrappers) and `large_trash` (tires, large boxes) + static obstacles.
-4. **Autonomy Loop:**
-   - Boustrophedon coverage planner over a 20 m × 20 m beach patch.
-   - Simulated camera perception (ground-truth + realistic noise/range limits, later swapped with the real fine-tuned YOLO model).
-   - State machine: `PATROL → APPROACH_SMALL → SPOT_SIFT → RESUME` and `DETECT_LARGE → LOG_ALERT → AVOID_ARC → RESUME`.
-5. **Feasibility KPIs Measured in Sim:**
-   - Coverage rate (m²/hour) and collection recall (% of small trash picked up).
-   - Power savings of **spot-sifting** vs. **continuous sifting** (estimated Wh/m²).
-   - Large-object alert precision and safe clearance distance.
+3. **Synthetic Trash Field & Triage Loop:** Randomly scattered `small_trash` (caps, butts, wrappers) and `large_trash` (tires, large boxes) with the state machine:
+   `PATROL → APPROACH_SMALL → SPOT_SIFT → RESUME` and `DETECT_LARGE → LOG_ALERT → AVOID_ARC → RESUME`.
+4. **Feasibility KPIs:** Coverage rate (m²/hour), collection recall, power savings of **spot-sifting** vs. **continuous sifting** (Wh/m²), and large-object clearance.
+
+### Stage 1B — Production Autonomy & Hardware Parity (**[ROS 2 Jazzy](https://docs.ros.org/en/jazzy/) + [Gazebo Harmonic](https://gazebosim.org/) + [Nav2](https://docs.nav2.org/)**)
+*Goal: Build the exact software stack that will flash directly onto the physical Raspberry Pi 5 / Jetson Orin Nano.*
+1. **Shared URDF/Xacro & `ros2_control`:** Port the validated chassis from `hardware/description/` into Gazebo Harmonic using `gz_ros2_control` (diff-drive / skid-steer controller + scoop joint position controller).
+2. **Sensor Fusion & Outdoor Localization:** Simulate GPS (`navsat_transform_node`), IMU, and wheel odometry fused via [`robot_localization`](https://github.com/cra-ros-pkg/robot_localization) (EKF) for geofenced beach coverage.
+3. **Nav2 Coverage & Obstacle Avoidance:** Integrate **Nav2** with boustrophedon waypoint following, ultrasonic costmap layers for beachgoers/dogs, and dynamic avoidance arcs around `large_trash`.
+4. **Live Vision & Alert Integration:** Plug in [`mgonzs13/yolo_ros`](https://github.com/mgonzs13/yolo_ros) running the fine-tuned Phase 2 YOLO11s weights on Gazebo's simulated RGB camera stream, triggering the real Telegram alert node on `large_trash` detections.
 
 ---
 

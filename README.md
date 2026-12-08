@@ -2,6 +2,9 @@
 
 **Low-cost, open-source autonomous "Spot-Sifter" beach-cleaning robot** — designed from the ground up to be affordable, repairable, and deployable by coastal municipalities in Argentina (**Necochea, Mar del Plata, Pinamar**) and beyond.
 
+![ArenaBot concept operating on Playa de Necochea, Argentina](docs/assets/arenabot-necochea-concept.jpg)
+*Concept visualization of ArenaBot spot-sifting cigarette butts and bottle caps on Playa de Necochea while detecting a partially buried tire for human-crew alerting.*
+
 > **Core philosophy — Triage & Act:**
 > 1. **Small trash** (cigarette butts, bottle caps, wrappers, microplastics) → **Autonomously scoop & sift on the spot.**
 > 2. **Large objects** (tires/wheels, bulky debris, broken chairs, large bags) → **Avoid, snap a photo + GPS pin, and alert a human operator via Telegram/WhatsApp.**
@@ -39,7 +42,8 @@ flowchart LR
 
 ## Documentation
 
-- **[Technical Plan](docs/TECHNICAL_PLAN.md)** — Full hardware/software architecture, RTX 4060 (8 GB VRAM) fine-tuning strategy, simulation design, BOM, and Costa Atlántica municipal pilot roadmap.
+- **[Technical Plan](docs/TECHNICAL_PLAN.md)** — Upkie-inspired modular hardware architecture, two-stage simulation plan (MuJoCo + ROS 2 Jazzy / Gazebo Harmonic / Nav2), RTX 4060 (8 GB VRAM) fine-tuning strategy, and Costa Atlántica municipal pilot roadmap.
+- **[Bill of Materials (BOM)](hardware/BOM.md)** — Linked, itemized COTS + 3D-printable parts list with local Argentina sourcing notes (~\$700–\$1,200 USD).
 - **[SOTA Research & Datasets](docs/SOTA_AND_DATASETS.md)** — Survey of existing robots, academic papers, open-source GitHub repos, and public beach-litter datasets (TACO, PlastOPol, BePLi v2, cigarette butts).
 
 ---
@@ -49,21 +53,23 @@ flowchart LR
 ```text
 arena-bot/
 ├── docs/
+│   ├── assets/                # Concept renders & field media
 │   ├── TECHNICAL_PLAN.md      # Detailed engineering, sim, vision & municipal plan
 │   └── SOTA_AND_DATASETS.md   # Papers, GitHub repos, and training datasets
-├── sim/                       # Phase 1: Physics & autonomy simulation (MuJoCo / ROS 2)
+├── sim/                       # Phase 1A (MuJoCo) & Phase 1B (ROS 2 Jazzy + Gazebo + Nav2)
 ├── vision/                    # Phase 2: Dataset remapping & YOLO fine-tuning scripts
 ├── alerts/                    # Phase 2: Telegram/WhatsApp GPS + photo alert bot
-└── hardware/                  # Phase 3: CAD, wiring diagrams & BOM
+└── hardware/                  # Phase 3: Upkie-style BOM.md, CAD (parts/) & URDF/MJCF (description/)
 ```
 
 ---
 
 ## Roadmap
 
-- [ ] **Phase 1 — Simulation (\$0):** Physics simulation of 4WD rover on sloped sand, lawnmower coverage, spot-sifting actuation, and mock large-object alerts.
-- [ ] **Phase 2 — Vision & Alert Pipeline (\$0):** Fine-tune YOLO11n/s on merged open datasets (TACO + PlastOPol + cigarette butts + local beach photos) using local RTX 4060 8 GB GPU; deploy Telegram alert bot.
-- [ ] **Phase 3 — Benchtop & Sand MVP:** Build 4WD hoverboard-motor chassis + balloon tires + retractable spot-sifter; stress-test on dry/wet sand.
+- [ ] **Phase 1A — Fast Physics Sim (MuJoCo, \$0):** 4WD rover on sloped sand, lawnmower coverage, spot-sifting actuation, energy estimates, and mock large-object alerts.
+- [ ] **Phase 1B — Hardware-Parity Autonomy (ROS 2 Jazzy + Gazebo Harmonic + Nav2, \$0):** Shared URDF/Xacro, `ros2_control`, GPS+IMU EKF (`robot_localization`), Nav2 coverage & avoidance, and `yolo_ros` + Telegram alert node.
+- [ ] **Phase 2 — Vision & Alert Pipeline (\$0):** Fine-tune YOLO11s on merged open datasets (TACO + PlastOPol + cigarette butts + local beach photos) using local RTX 4060 8 GB GPU; deploy Telegram alert bot.
+- [ ] **Phase 3 — Benchtop & Sand MVP:** Build 4WD hoverboard-motor chassis + balloon tires + retractable spot-sifter following [hardware/BOM.md](hardware/BOM.md); stress-test on dry/wet sand.
 - [ ] **Phase 4 — Costa Atlántica Pilot:** 1-hour timed autonomous demo on a 500 m² test strip for Pinamar, Mar del Plata, or Necochea.
 
 ---
